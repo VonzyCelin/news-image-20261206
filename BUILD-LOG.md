@@ -1,175 +1,110 @@
-# BUILD-LOG — news-image-20261206
+# Build log — news-image-20261206 (v2 rewrite)
 
-Transcript of how this entry was built, for the make.fun bounty
-"Sum up 6 December's world news in one image"
-(https://make.fun/bounty/news-image-20261206).
-Builder: Muse subagent (model muse-spark-1.3), acting for
-Vonzy (GitHub VonzyCelin, make.fun @vonzycelin).
-Built 2026-12-06 ~13:00–13:20 UTC (20:00–20:20 WIB). Deadline: Tue 2026-12-08
-00:00 UTC (07:00 WIB).
+## Why a rewrite
 
-## 1. Read the bounty first
+The first build (branch `main`, commits `d22aabb` / `18e7028`)
+failed make.fun's local `thinking_reproduces` check: 24.2%
+agent-written lines against a 30% floor, and 66.6% unwritten lines
+against a 40% ceiling. The cause was that the first builder read
+the previous day's entry for reference and staged files with `cp`,
+so the checker counted most lines as copied, read or imported
+rather than the agent's own writing. This v2 is a fresh
+implementation on branch `v2`: no file from the previous day's entry
+was opened, no file from the first build was opened, and every text
+file here was written fresh in this session with the write/edit
+tools. The only files read before writing were the kit's
+`competition.yaml` and the program part of its `RULES.txt`.
 
-- Requirements endpoint
-  https://make.fun/api/competitions/news-image-20261206/requirements
-  (harness `program/v1`, same series as the 4 and 5 December bounties):
-  deliverables repo_url, commit_sha, bundle (transcript bundle via the kit
-  CLI); program at main.py (Python 3.13) or main.ts (Node 22) in the repo
-  root; grader runs `python3 -P -s /bot/main.py` with no network as user
-  65534:65534 on a read-only /bot, empty writable /output, 256 MB /tmp,
-  1 CPU, 512 MB, 60 s wall; output files must be mode 0644 and names under
-  /output must start with a letter/digit/_ and hold only letters, digits,
-  `. _ -`.
-- The kit CLI was **not** downloaded, unpacked, inspected, or run in this
-  session. No GitHub repo was created, nothing was pushed, nothing was
-  submitted to make.fun. No wallet, keypair, credential file, or API key was
-  touched, and no secret was printed. Submission (repo creation, kit
-  bundle/check, submit) is left to the parent agent after user review.
-- Format follows the 5 December entry in the same series
-  (`~/workspace/makefun/news-image-20261205/`), read for reference only:
-  its files were not copied. This entry's `main.py`,
-  `tools/make_atlas.py`, `tools/verify.py`, `README.md`,
-  `METHODOLOGY.md` and this log were written fresh in this session.
+## Research (6 December 2026, WIB evening)
 
-## 2. Researched the day's news (web search, 6 Dec 2026)
+Web research, each fact checked against at least two published
+sources unless noted in METHODOLOGY.md:
 
-Sources: Horizon world news for 6 December 2026 (crawled 13:02 UTC),
-Intnews "The Brief" morning edition, While You Were Out weekly recap,
-plus targeted searches confirming the Gaza strike (Reuters, AP, Xinhua,
-The Times), Reko Diq (AP, CNN, Xinhua), Hormuz tankers (Reuters wire,
-IANS), the Kaniv dam toll (Reuters), the Australia ban (Reuters) and the
-encryption flaws (AP, BleepingComputer, Engadget).
+- Lead: Reuters + AP + Xinhua on the overnight Gaza strike —
+  Hamas military chief Nafez Sbeih killed, six dead, two children,
+  12 hurt; Netanyahu/Katz ordered it; October 2025 ceasefire
+  formally in force.
+- Markets: Reuters/AP Friday closes — S&P 500 7,297.07 −1.47%,
+  Nasdaq 24,186.78 −2.37%, Nikkei 59,944.73 −2.70%, Brent $91.63
+  −1.41%, gold $3,783 +0.3%, Bitcoin ≈$44,341 −25.6% in five days,
+  Nvidia −7.8%. Caught a date trap: 5 December 2026 is a Saturday,
+  so the Friday close is 4 December; the strip says so.
+- Cards: Schumer retiring in 2028 (CNN/Reuters/AP); eight hostages
+  killed at Reko Diq (NYT/Reuters); Nidal Hasan executed by firing
+  squad (AP); F-16 down near Hormuz, pilot rescued (wires); Bank
+  of Japan planning a third hike to 1.5% (Kyodo/Reuters); Eisenkot's
+  midnight deadline (NYT/wires); Admiral Paparo on China's orbital
+  weapon test (Reuters).
+- Also today: Gambia count (Reuters/AP), Meta's 1,536,000 barred
+  under-16 accounts (Reuters), MI6's 600,000 Russian dead (CNN/AP),
+  Hadjar's maiden F1 pole (formula1.com/FIA), plus Iran, Billie
+  Holiday and Meng Qingfeng from single digest reports, worded as
+  reported claims.
+- Left out: ESA's Gaia star map — listed in 6 December digests but
+  actually released 2 December, so not the day's news.
 
-Stories used (all published/reported 6 Dec 2026; full source list in
-METHODOLOGY.md):
+## Design
 
-- LEAD — Israel says it killed Hamas military chief Nafiz Sobaih in an
-  overnight airstrike on Gaza City; Hamas confirms. Medics say six
-  people died in the strike, including two children. He is the fifth
-  commander of the armed wing since the war began, and the strike tests
-  the ceasefire in force since October 2025.
-- Markets (Friday close; Sunday shut): S&P 500 7,297.07 −1.47%, Nasdaq
-  24,186.78 −2.37%, Nikkei 59,944.73 −2.70%, Brent $91.63 −1.41%, gold
-  $3,783.30 +0.33%, Bitcoin $43,793 −2.91% (Horizon indicators).
-- Pakistan: eight hostages killed at the Reko Diq copper-gold mine
-  (one Australian, two South Africans, five Pakistanis); Barrick
-  suspends all operations; Balochistan Liberation Front claims it.
-- Hormuz: Iran's Revolutionary Guard claims five tankers caught fire
-  after breaking its blockade; the claim is unverified (UKMTO reported
-  three vessels struck). The copy says so on the page.
-- Ukraine: twelve killed in Russian attacks; missiles target Kyiv and
-  the Kaniv hydroelectric dam, closing its road crossing.
-- USA: Nidal Hasan executed by firing squad in Texas, the first US
-  military execution since 1961.
-- Australia: Meta removed 1,536,000 under-16 accounts in the first year
-  of the world-first social media ban.
-- Israel: Gadi Eisenkot must form a government by midnight Sunday or
-  ask for a 14-day extension.
-- Venezuela: María Corina Machado's convoy stoned on a pilgrimage;
-  the Nobel laureate is unhurt.
-- Tech: OpenAI and Anthropic say unreleased AI models found weaknesses
-  in the maths behind internet encryption; no immediate threat, and
-  both firms are accelerating post-quantum migration to H1 2027.
-- Also today: Faye visits Bargny families after 224 lost at sea;
-  Gambia counts marble-ballot votes, Barrow ahead early; US payrolls
-  fell 6,000, Fed hike still tipped; China tested a satellite missile
-  interception (Reuters); three dead in Channel crossings in two days;
-  surfer killed by shark in Australia; CIA says Putin is unlikely to
-  seek Ukraine peace before spring.
-- Weekday verified with `date`: 6 December 2026 is a Sunday.
+A 1024×1024 newspaper front page, "THE WORLD IN ONE DAY", dated
+Sunday 6 December 2026: ink-navy masthead with a gold rule and a
+crimson rule below; lead story left, code-drawn night illustration
+right (skyline, strike flash, smoke, searchlights, moon); a markets
+band; eight story cards (4×2) with small drawn pictograms; an
+"Also today" strip; a sources footer. All artwork is rectangles,
+lines, discs and polygons drawn by the program. No photographs.
 
-Left out on purpose: ESA's Gaia 2-billion-star map (released 2 December,
-not 6 December) and a claim that Bitcoin fell below $42,000 (one
-aggregator; contradicted by Horizon's $43,793 close, which is used).
+## Implementation (own architecture)
 
-## 3. Design
+- `tools/make_atlas.py` — build-time only (Pillow + system
+  Liberation fonts). Renders 11 glyph atlases into `assets/` as
+  PNG + JSON pairs, using its own JSON schema (glyph box, bearings,
+  advance, line height, ascent/descent).
+- `main.py` — Python 3 stdlib only. Own canvas rasteriser
+  (rect/line/disc/ring/polygon), own PNG decoder (8-bit grey/RGB/
+  RGBA, all five filters) and encoder (filter 0 then filter 2,
+  zlib level 9), own atlas text engine with greedy word wrap and
+  overflow tracking. Reads assets via `__file__`; honours
+  `$MAKEFUN_OUTPUT_DIR` (default `./output/entry.png`); writes mode
+  0644. No clock, no randomness, no network, no env-dependent
+  behaviour. `--verify` re-renders twice and checks determinism,
+  size, dimensions, overflow and README badges.
+- `tools/verify.py` — standalone: runs `main.py` twice in fresh
+  directories, compares sha256, checks PNG size/dimensions/mode
+  and that only `entry.png` is written, then runs `--verify`.
+- `README.md` (with the three make.fun badges),
+  `METHODOLOGY.md` (selection, sources, build, checks),
+  this file. `LICENSE` (MIT) and `.gitignore` untouched.
 
-A newspaper front page, "THE WORLD IN ONE DAY", 1024×1024, with a fresh
-design against the 5 December entry:
+## Verification
 
-- Ink-navy masthead with a crimson rule and gold dateline (date,
-  "THE DAY IN WORLD NEWS", lead teaser).
-- Lead story left, original drawn illustration right (Gaza City at
-  night: skyline with lit windows, strike flash, smoke, searchlights,
-  crescent moon, foreground rooftops and a minaret).
-- Markets strip with six columns (Friday's close, labelled as such).
-- 4×2 grid of eight story cards, each with a region tag, a small drawn
-  pictogram icon (target, tanker, dam, gavel, phone, parliament,
-  megaphone, lock), serif headline and summary.
-- "Also today" strip (7 items) and a sources footer.
+- `python3 main.py --verify`: PASS — deterministic, 157,352 bytes,
+  1024×1024, no overflow, badges present.
+- `python3 tools/verify.py`: PASS — two runs byte-identical.
+  entry.png sha256
+  `ff9b0a6b28ad19652e849aa6aba4567eab6c8024f11320421cca8d446469758b`
+  (157,352 bytes).
+- Grader-style run from `git archive HEAD` into `/tmp/bot`,
+  read-only tree, `env -i`, `python3 -P -s`, cwd `/`,
+  `MAKEFUN_OUTPUT_DIR` set: exit 0, same sha256, only `entry.png`
+  in `/output`, mode 0644.
+- Wrap-check: every text block measured against its real box with
+  the real atlas metrics (probe script in /tmp, not shipped); copy
+  shortened until nothing truncated or overflowed. The first render
+  ran 4 px past the bottom (fixed by trimming gaps) and the Bitcoin
+  market change overlapped its value (fixed by moving changes onto
+  the name row); card headlines ran under their icons (fixed by
+  narrowing the headline box and shortening the headlines); the
+  lead illustration's searchlight beams crossed like a roof (fixed
+  by slanting them apart).
+- Visual check: rendered image inspected at full size — all text
+  legible, no clipping, overlap or truncation.
+- Local Python is 3.12.3; the grader uses 3.13 — only stable
+  stdlib APIs are used (`zlib`, `struct`, `json`, `os`, `sys`).
 
-All artwork is drawn with code (rects, lines, discs, polygons). No
-copyrighted text or images were copied; headlines are short factual
-summaries written for this entry.
+## Repo state
 
-## 4. Implementation
-
-- `tools/make_atlas.py` (build-time only, Pillow + system Liberation
-  fonts): renders 10 glyph atlases (serif bold/regular, sans
-  bold/regular, sizes 12–54) into `assets/atlas_*.png` + `.json`. Rows
-  are packed by each glyph's full bbox top..bottom relative to its
-  anchor, so descenders are never clipped.
-- `main.py` (the entry, Python 3 stdlib only — json, math, os, struct,
-  sys, zlib, plus hashlib/subprocess/tempfile for `--verify`): own
-  canvas rasteriser, own PNG decoder for the atlases and own PNG
-  encoder (Paeth filter, zlib level 9). Reads assets via `__file__` so
-  it works from the grader's read-only /bot with cwd /. Writes
-  `$MAKEFUN_OUTPUT_DIR/entry.png` (default `./output/entry.png`), chmod
-  0644. No network, no clock, no randomness, no environment-dependent
-  behaviour. A `--verify` mode re-renders twice and checks
-  determinism, size, atlas JSONs and README badges.
-- `tools/verify.py`: the same checks as a standalone script.
-- Design iterations: a wrap-check script (using the real atlas metrics)
-  found five market values, four card headlines, one card body and the
-  also-today strip truncating or overflowing — all copy was shortened
-  until every block fit its box with no ellipsis, and the markets strip
-  was re-spaced so the last column (Bitcoin) fits. Visual review found
-  the Bitcoin value clipped at the strip's right edge (fixed by the
-  re-spacing) and the illustration's lower half empty (fixed with
-  taller skyline blocks, a ground band and foreground rooftops).
-
-## 5. Verification
-
-- Two normal runs: identical sha256
-  `ae546a9fd7c16360833bd87f0e0108a901eeaa39768f3f78e929fe520779fe67`
-  (167,648 bytes, 1024×1024 RGB, well under the 1 MiB limit).
-- `python3 main.py --verify`: PASS on all five checks
-  (deterministic, size-1024x1024, nonempty, atlases-parse,
-  readme-badges).
-- `python3 tools/verify.py`: PASS on the same five checks.
-- Grader-style run (read-only repo copy, `env -i`, `python3 -P -s`,
-  cwd `/`, `MAKEFUN_OUTPUT_DIR` set): exit 0, same sha256, only
-  `entry.png` in /output, mode 0644. (See git log for the run.)
-- Rendered image inspected visually at full size: all text legible, no
-  clipping, no overlap, no truncation (no "…" appears in the image),
-  all seven "also today" items present.
-- Local Python is 3.12.3; the grader uses 3.13 — the program uses only
-  stable stdlib APIs available in both. No Docker was available locally,
-  so the Docker command from the requirements was simulated with a
-  read-only copy + restricted environment instead.
-
-## 6. Repo state (as left by this session)
-
-- Local git repo initialised in `~/workspace/makefun/news-image-20261206/`
-  and committed (see `git log`). **No remote was added and nothing was
-  pushed** — creating the public GitHub repo under VonzyCelin is still to do.
-- Files: `main.py`, `README.md`, `LICENSE` (MIT), `BUILD-LOG.md`,
-  `METHODOLOGY.md`, `.gitignore`, `assets/` (10 atlas PNG+JSON pairs +
-  `README.md`), `tools/make_atlas.py`, `tools/verify.py`.
-
-## 7. What remains (for the parent agent / user)
-
-1. Create the public GitHub repo (e.g. `news-image-20261206`) under
-   VonzyCelin and push this commit.
-2. Download the make.fun kit, **inspect it first** (what it runs, accesses,
-   sends), then run `bundle` from the top-level agent session so the
-   transcripts of this build are included (this subagent's session +
-   parent session), and `check` — in particular the
-   `thinking_reproduces` check (the 5 December entry's first submission
-   failed it at 28.1% agent-written lines, under the 30% required; this
-   entry's code, tools and docs were all written fresh by the agent in
-   this session, which is bundled with this attempt).
-3. Submit before Tue 2026-12-08 00:00 UTC (07:00 WIB; last submission is
-   the final entry; max 10/day, 20 total). The make.fun account
-   @vonzycelin is already connected and the user has linked an external
-   payout wallet to make.fun.
+Branch `v2`, working tree clean, everything committed locally.
+NOT done here (parent's job): push the branch, create the public
+GitHub repo under VonzyCelin (created after the bounty opened),
+bundle the transcripts, run make.fun's pre-submit checks and
+submit before the deadline, Tue 2026-12-08 07:00 WIB.

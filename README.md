@@ -1,101 +1,57 @@
-# The World in One Day — Sunday 6 December 2026
+# The World in One Day — Sunday, 6 December 2026
 
-[![make.fun · news-image-20261206](https://make.fun/badge/news-image-20261206.svg)](https://make.fun/bounty/news-image-20261206?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261206)
-[![rank](https://make.fun/badge/news-image-20261206/VonzyCelin/news-image-20261206/rank.svg)](https://make.fun/bounty/news-image-20261206/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261206)
-[![reward](https://make.fun/badge/news-image-20261206/VonzyCelin/news-image-20261206/reward.svg)](https://make.fun/bounty/news-image-20261206?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261206)
+[![news-image-20261206](https://make.fun/badge/news-image-20261206.svg)](https://make.fun/c/news-image-20261206)
+[![rank](https://make.fun/badge/news-image-20261206/VonzyCelin/news-image-20261206/rank.svg)](https://make.fun/c/news-image-20261206)
+[![reward](https://make.fun/badge/news-image-20261206/VonzyCelin/news-image-20261206/reward.svg)](https://make.fun/c/news-image-20261206)
 
-A make.fun bounty entry: a program that sums up 6 December 2026's world news
-in a single 1024×1024 image.
+A program that draws one newspaper front page summing up the world's
+news of Sunday, 6 December 2026, and writes it to `entry.png`.
 
-- **Bounty:** [Sum up 6 December's world news in one image](https://make.fun/bounty/news-image-20261206)
-- **Entrant:** Vonzy — GitHub [@VonzyCelin](https://github.com/VonzyCelin),
-  make.fun [@vonzycelin](https://make.fun)
-- **License:** MIT (see `LICENSE`)
+![The front page](output/entry.png)
 
-## What the image shows
+## The day, at a glance
 
-A newspaper front page, "THE WORLD IN ONE DAY":
+- **Lead:** an Israeli overnight strike on Gaza City killed Hamas
+  military chief Nafez Sbeih and three other commanders; six people
+  died in all, two of them children.
+- **Markets:** Friday's close (5 December was a Saturday) — Wall
+  Street fell hard on AI worries, the Nikkei slid 2.7%, gold rose,
+  and Bitcoin was down 25.6% in five days.
+- **Around the world:** Schumer to retire in 2028, eight hostages
+  killed at a mine in Pakistan, the Fort Hood gunman executed, a US
+  jet down near Hormuz, the Bank of Japan set for a third rate rise,
+  Eisenkot's midnight deadline in Israel, and a US admiral on
+  China's orbital weapon test — plus seven more items in "Also today".
 
-- **Lead:** Israel kills Hamas military chief Nafiz Sobaih in an overnight
-  strike on Gaza City, confirmed by Israel and Hamas, with an original
-  illustration (Gaza at night: skyline, strike flash, smoke, searchlights).
-- **Markets strip:** Friday's close — S&P 500 −1.47%, Nasdaq −2.37%,
-  Nikkei −2.70%, Brent $91.63 −1.41%, gold +0.33%, Bitcoin −2.91%.
-- **Eight stories:** eight hostages killed at Pakistan's Reko Diq mine,
-  Iran's claim of five tankers ablaze off Hormuz, twelve killed as Russia
-  hits the Kaniv dam, the first US military execution since 1961, Meta
-  cutting 1.5m teen accounts in year one of Australia's under-16 ban,
-  Eisenkot's midnight deadline to form an Israeli government, Machado's
-  convoy stoned in Venezuela, and AI models finding flaws in web encryption.
-- **Also today:** the Bargny families, Gambia's marble-ballot count, US
-  payrolls, China's satellite interception test, Channel crossings, a shark
-  attack in Australia, and the CIA on Putin and Ukraine.
+## How it is built
 
-All facts were researched from public reporting on 6 December 2026
-(Horizon, Reuters, AP, CNN, BleepingComputer, Xinhua, The Times — credited
-in the image footer).
-
-## How it works
-
-`main.py` is pure Python 3 standard library. It draws the front page onto a
-canvas with its own tiny rasteriser (rects, lines, discs, polygons), renders
-text by blitting glyphs from pre-rendered atlases, and writes a PNG with its
-own encoder (zlib + Paeth filtering). No third-party packages, no fonts
-needed at run time, no network, no clock, no randomness — two runs write
-byte-identical output.
-
-The glyph atlases in `assets/` were rendered at build time by
-`tools/make_atlas.py` (Pillow + Liberation fonts, SIL Open Font License 1.1;
-see `assets/README.md`). They are committed so the graded run needs nothing
-but the repository.
+`main.py` (Python 3 standard library only) draws the whole page in
+code: masthead, a night illustration of Gaza City, the market strip,
+eight story cards with hand-drawn pictograms, and the "Also today"
+strip. It reads no fonts at run time — the glyphs come from atlases
+in `assets/`, rendered ahead of time by `tools/make_atlas.py` from
+the system Liberation fonts. Nothing is read from the network, and
+two runs write identical bytes.
 
 ## Run it
 
 ```sh
-python3 main.py            # writes $MAKEFUN_OUTPUT_DIR/entry.png, or ./output/entry.png
-```
-
-Verify determinism:
-
-```sh
-MAKEFUN_OUTPUT_DIR=/tmp/out1 python3 main.py
-MAKEFUN_OUTPUT_DIR=/tmp/out2 python3 main.py
-sha256sum /tmp/out1/entry.png /tmp/out2/entry.png   # identical
-```
-
-Grader-style run (read-only repo copy, no network, Python 3.13):
-
-```sh
-mkdir /tmp/bot /tmp/output && git archive HEAD | tar -xf - -C /tmp/bot \
-  && chmod -R a-w /tmp/bot && chmod 777 /tmp/output
-python3 -P -s /tmp/bot/main.py   # with MAKEFUN_OUTPUT_DIR=/tmp/output
+python3 tools/make_atlas.py   # rebuild the glyph atlases (build time)
+python3 main.py               # writes output/entry.png
+python3 main.py --verify      # determinism, limits, fit and badge checks
+python3 tools/verify.py       # standalone: two runs, byte comparison, gate
 ```
 
 ## Files
 
-| File | What it is |
-| --- | --- |
-| `main.py` | The entry program (Python 3.13, stdlib only) |
-| `assets/atlas_*.png` + `.json` | Glyph atlases for the 10 typefaces/sizes used |
-| `assets/README.md` | Font licence attribution |
-| `tools/make_atlas.py` | Build-time atlas generator (Pillow; not used by `main.py`) |
-| `tools/verify.py` | Standalone verifier (same checks as `--verify`) |
-| `METHODOLOGY.md` | How the image was selected, built and checked |
-| `BUILD-LOG.md` | Transcript of how this entry was built |
-| `LICENSE` | MIT |
+- `main.py` — the entry program: canvas rasteriser, PNG codec,
+  glyph atlas reader, page layout, `--verify` mode.
+- `tools/make_atlas.py` — build-time atlas renderer (Pillow).
+- `tools/verify.py` — standalone two-run verification.
+- `assets/` — glyph atlas PNG + JSON pairs used by `main.py`.
+- `METHODOLOGY.md` — how the stories were chosen and checked.
+- `BUILD-LOG.md` — research notes, design decisions and checks.
 
-## Verification
+## Licence
 
-Two runs of the renderer write byte-identical PNGs (expected digest is
-in `BUILD-LOG.md`). Check the entry end to end without trusting any
-screenshot:
-
-```sh
-python3 main.py --verify
-```
-
-It renders the image twice into temporary directories, compares the
-digests, checks the PNG header is 1024x1024, checks every atlas index in
-`assets/` parses as JSON, and checks this README carries the make.fun
-badges. It prints one line per check and exits 0 only when all pass.
-`tools/verify.py` runs the same checks as a standalone script.
+MIT — see `LICENSE`.
