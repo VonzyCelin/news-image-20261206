@@ -134,7 +134,8 @@ def render_face(name, filename, size, line_height):
         "glyphs": glyphs,
     }
     with open(os.path.join(ASSETS, "atlas_%s.json" % name), "w") as fh:
-        json.dump(meta, fh, indent=1, sort_keys=True, ensure_ascii=False)
+        json.dump(meta, fh, separators=(",", ":"), sort_keys=True,
+                  ensure_ascii=False)
     print("wrote atlas_%s (%d glyphs, %dx%d)" %
           (name, len(glyphs), ATLAS_W, sheet_h))
 
